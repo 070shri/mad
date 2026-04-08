@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAD Practical Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0f17;
+    --bg2: #13161f;
+    --bg3: #1a1e2b;
+    --bg4: #20253a;
+    --card: #161921;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #9299ae;
+    --text3: #636878;
+    --accent: #6c63ff;
+    --accent2: #8b85ff;
+    --green: #22d3a0;
+    --cyan: #22d3ee;
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --java: #f59e0b;
+    --xml: #22d3ee;
+    --manifest: #f43f5e;
+    --extra: #a78bfa;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 32px rgba(0,0,0,0.4);
+    --glow: 0 0 40px rgba(108,99,255,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ─── INACTIVITY OVERLAY ─── */
+  #inactivity-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    flex-direction: column; align-items: center; justify-content: center; color: #fff;
+    gap: 12px;
+  }
+  #inactivity-overlay.show { display: flex; }
+  .io-icon { font-size: 3rem; margin-bottom: 8px; }
+  #inactivity-overlay h2 { font-size: 1.6rem; font-weight: 600; }
+  #inactivity-overlay p { font-size: 0.9rem; color: var(--text2); }
+  #inactivity-overlay button {
+    margin-top: 12px;
+    padding: 11px 32px;
+    background: var(--accent);
+    color: #fff; border: none; border-radius: 50px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+  }
+  #inactivity-overlay button:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(108,99,255,0.5); }
+
+  /* ─── COUNTDOWN BAR ─── */
+  #countdown-bar {
+    position: fixed; bottom: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 1s linear; z-index: 1000; width: 100%;
+    box-shadow: 0 0 8px rgba(108,99,255,0.6);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 52px 20px 44px;
+    text-align: center;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% -10%, rgba(108,99,255,0.18), transparent);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: var(--accent2);
+    padding: 5px 14px; border-radius: 50px;
+    font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .header-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700; color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  header h1 span { color: var(--accent2); }
+  header p { color: var(--text2); font-size: 0.95rem; }
+  .header-stats {
+    display: flex; justify-content: center; gap: 24px;
+    margin-top: 28px; flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .stat-pill strong { font-size: 1.2rem; font-weight: 700; color: var(--accent2); }
+  .stat-pill span { font-size: 0.72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ─── CONTAINER ─── */
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+
+  /* ─── SEARCH ─── */
+  .search-wrap { position: relative; margin-bottom: 28px; }
+  .search-icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); pointer-events: none;
+    width: 18px; height: 18px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 13px 16px 13px 46px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+  .search-wrap input:not(:placeholder-shown) ~ .clear-btn { display: flex; }
+  .clear-btn {
+    display: none; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: var(--bg4); border: none; color: var(--text2);
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+    align-items: center; justify-content: center; font-size: 0.8rem;
+    transition: background 0.2s;
+  }
+  .clear-btn:hover { background: var(--border2); }
+
+  /* ─── QUESTION CARD ─── */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .q-card:hover { border-color: var(--border2); box-shadow: var(--glow); }
+
+  .q-header {
+    padding: 16px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+  .q-header::after {
+    content: '';
+    position: absolute; inset-x: 0; bottom: 0;
+    height: 1px; background: var(--border);
+  }
+  .q-num {
+    min-width: 32px; height: 32px;
+    background: rgba(108,99,255,0.18);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: var(--accent2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .q-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .q-chevron {
+    width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px;
+    color: var(--text3);
+    transition: transform 0.3s;
+  }
+  .q-card.open .q-chevron { transform: rotate(180deg); }
+
+  /* ─── COLLAPSED BODY ─── */
+  .q-body {
+    display: none;
+    padding: 20px;
+  }
+  .q-card.open .q-body { display: block; }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    background: var(--bg3);
+    color: var(--text2);
+  }
+  .tab-btn:hover { color: var(--text); background: var(--bg4); }
+  .tab-btn.active.java     { background: rgba(245,158,11,0.15); color: var(--java); border-color: rgba(245,158,11,0.3); }
+  .tab-btn.active.xml      { background: rgba(34,211,238,0.12); color: var(--cyan); border-color: rgba(34,211,238,0.3); }
+  .tab-btn.active.manifest { background: rgba(244,63,94,0.12);  color: var(--rose); border-color: rgba(244,63,94,0.3); }
+  .tab-btn.active.extra    { background: rgba(167,139,250,0.12); color: var(--purple); border-color: rgba(167,139,250,0.3); }
+  .tab-btn:not(.active) { opacity: 0.55; }
+
+  /* ─── CODE PANEL ─── */
+  .code-panel { display: none; }
+  .code-panel.active { display: block; }
+  .code-wrap {
+    position: relative;
+    background: #0a0b10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .code-lang-badge {
+    position: absolute; top: 10px; right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; color: var(--text3);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    pointer-events: none;
+  }
+  pre {
+    padding: 18px 20px;
+    overflow-x: auto; overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #abb2bf;
+    max-height: 400px;
+    tab-size: 4;
+  }
+  pre::-webkit-scrollbar { width: 5px; height: 5px; }
+  pre::-webkit-scrollbar-track { background: transparent; }
+  pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  /* ─── ACTION ROW ─── */
+  .action-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 12px;
+  }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem; font-weight: 500;
+    transition: all 0.15s;
+    background: var(--bg3);
+    color: var(--text2);
+  }
+  .copy-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .copy-btn.java     { color: var(--java);   border-color: rgba(245,158,11,0.2); }
+  .copy-btn.xml      { color: var(--cyan);   border-color: rgba(34,211,238,0.2); }
+  .copy-btn.manifest { color: var(--rose);   border-color: rgba(244,63,94,0.2); }
+  .copy-btn.extra    { color: var(--purple); border-color: rgba(167,139,250,0.2); }
+  .copy-btn:hover { background: var(--bg4); transform: translateY(-1px); }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.copied { opacity: 0.7; }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; bottom: 28px; right: 24px; z-index: 9998;
+    background: var(--bg2);
+    border: 1px solid rgba(34,211,160,0.3);
+    color: var(--green);
+    padding: 11px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem; font-weight: 500;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(60px); opacity: 0;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── NO RESULT ─── */
+  .no-result {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3); font-size: 0.95rem;
+  }
+  .no-result svg { width: 48px; height: 48px; margin-bottom: 16px; color: var(--border2); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 24px 20px;
+    color: var(--text3);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    header { padding: 36px 16px 32px; }
+    .stat-pill { padding: 8px 14px; }
+    pre { font-size: 0.72rem; }
+    .q-title { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="inactivity-overlay">
+  <div class="io-icon"></div>
+  <h2>Session Paused</h2>
+  <p>You've been inactive. Ready to continue?</p>
+  <button onclick="resetTimer()">Resume Session</button>
+</div>
+<div id="countdown-bar"></div>
+<div id="toast">
+  <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;"></span>
+  <span id="toast-msg">Code copied!</span>
+</div>
+
+<header>
+  <div class="header-eyebrow">Semester 6 · 2025–26</div>
+  <h1>MAD <span>Practical</span> Questions</h1>
+  <p>Mobile Application Development — Android Programming Reference</p>
+  <div class="header-stats">
+    <div class="stat-pill"><strong>13</strong><span>Questions</span></div>
+    <div class="stat-pill"><strong>Java</strong><span>+ XML</span></div>
+    <div class="stat-pill"><strong>Android</strong><span>Studio</span></div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchBox" placeholder="Search questions by title or number…" oninput="filterQuestions()" autocomplete="off">
+    <button class="clear-btn" onclick="clearSearch()" title="Clear">✕</button>
+  </div>
+
+  <div id="questions-list"></div>
+  <div class="no-result" id="no-result" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+    <p>No questions matched your search.</p>
+  </div>
+</div>
+
+<footer>MAD Practical · Semester 6 · All rights reserved · 2025–26</footer>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    title: "Place Name, Age and Mobile Number linearly (Vertical) using Linear Layout. Also place them centrally using Absolute Layout.",
+    codes: {
+      "Java (Linear)": { type: "java", code: `package com.example.application;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    TextView tvName, tvAge, tvMobile;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvName   = findViewById(R.id.tvName);
+        tvAge    = findViewById(R.id.tvAge);
+        tvMobile = findViewById(R.id.tvMobile);
+    }
+}` },
+      "XML (Linear)": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Name: John Doe"
+        android:textSize="20sp"
+        android:layout_marginBottom="10dp"/>
+
+    <TextView
+        android:id="@+id/tvAge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Age: 21"
+        android:textSize="20sp"
+        android:layout_marginBottom="10dp"/>
+
+    <TextView
+        android:id="@+id/tvMobile"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mobile: 9876543210"
+        android:textSize="20sp"/>
+
+</LinearLayout>` },
+      "Java (Absolute)": { type: "extra", code: `package com.example.application;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+    }
+}` },
+      "XML (Absolute)": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<AbsoluteLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Name: Vignesh"
+        android:textSize="20sp"
+        android:layout_x="120dp"
+        android:layout_y="200dp"/>
+
+    <TextView
+        android:id="@+id/tvAge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Age: 20"
+        android:textSize="20sp"
+        android:layout_x="120dp"
+        android:layout_y="250dp"/>
+
+    <TextView
+        android:id="@+id/tvMobile"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mobile: 9876543210"
+        android:textSize="20sp"
+        android:layout_x="120dp"
+        android:layout_y="300dp"/>
+
+</AbsoluteLayout>` }
+    }
+  },
+  {
+    num: 2,
+    title: "Display 10 students' basic information in a table form using Table Layout.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.application;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<TableLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:stretchColumns="*"
+    android:padding="10dp">
+
+    <!-- Header Row -->
+    <TableRow>
+        <TextView android:text="Name"   android:textStyle="bold" android:padding="8dp"/>
+        <TextView android:text="Age"    android:textStyle="bold" android:padding="8dp"/>
+        <TextView android:text="Mobile" android:textStyle="bold" android:padding="8dp"/>
+    </TableRow>
+
+    <TableRow>
+        <TextView android:text="Vignesh" android:padding="8dp"/>
+        <TextView android:text="20"      android:padding="8dp"/>
+        <TextView android:text="9876543210" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Rahul"   android:padding="8dp"/>
+        <TextView android:text="21"      android:padding="8dp"/>
+        <TextView android:text="9123456780" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Amit"    android:padding="8dp"/>
+        <TextView android:text="22"      android:padding="8dp"/>
+        <TextView android:text="9012345678" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Sneha"   android:padding="8dp"/>
+        <TextView android:text="20"      android:padding="8dp"/>
+        <TextView android:text="9988776655" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Priya"   android:padding="8dp"/>
+        <TextView android:text="21"      android:padding="8dp"/>
+        <TextView android:text="9871234560" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Arjun"   android:padding="8dp"/>
+        <TextView android:text="23"      android:padding="8dp"/>
+        <TextView android:text="9090909090" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Kiran"   android:padding="8dp"/>
+        <TextView android:text="22"      android:padding="8dp"/>
+        <TextView android:text="9345678901" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Neha"    android:padding="8dp"/>
+        <TextView android:text="20"      android:padding="8dp"/>
+        <TextView android:text="9234567890" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Rohit"   android:padding="8dp"/>
+        <TextView android:text="21"      android:padding="8dp"/>
+        <TextView android:text="9111222333" android:padding="8dp"/>
+    </TableRow>
+    <TableRow>
+        <TextView android:text="Anjali"  android:padding="8dp"/>
+        <TextView android:text="22"      android:padding="8dp"/>
+        <TextView android:text="9001122334" android:padding="8dp"/>
+    </TableRow>
+
+</TableLayout>` }
+    }
+  },
+  {
+    num: 3,
+    title: "Accept username and password from the end user using TextView and EditText.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etUsername, etPassword;
+    Button btnLogin;
+    TextView tvResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etUsername = findViewById(R.id.etUsername);
+        etPassword = findViewById(R.id.etPassword);
+        btnLogin   = findViewById(R.id.btnLogin);
+        tvResult   = findViewById(R.id.tvResult);
+
+        btnLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String username = etUsername.getText().toString();
+                String password = etPassword.getText().toString();
+                tvResult.setText("Username: " + username + "\\nPassword: " + password);
+            }
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="start">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter Username"
+            android:textSize="18sp"/>
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Username"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter Password"
+            android:textSize="18sp"
+            android:layout_marginTop="10dp"/>
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Password"
+            android:inputType="textPassword"/>
+
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Submit"
+            android:layout_marginTop="15dp"/>
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Result will appear here"
+            android:textSize="16sp"
+            android:layout_marginTop="20dp"/>
+
+    </LinearLayout>
+</LinearLayout>` }
+    }
+  },
+  {
+    num: 4,
+    title: "Display all the subjects of sixth semester using AutoCompleteTextView.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    AutoCompleteTextView autoSubjects;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        autoSubjects = findViewById(R.id.autoSubjects);
+
+        String[] subjects = {
+            "Management",
+            "EMERGING TRENDS IN COMPUTER ENGINEERING AND INFORMATION TECHNOLOGY",
+            "SOFTWARE TESTING",
+            "Client Side Scripting",
+            "Mobile Application Development",
+            "Capstone Project",
+            "Digital Forensic and Hacking Techniques"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            subjects
+        );
+
+        autoSubjects.setAdapter(adapter);
+        autoSubjects.setThreshold(1);
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Subject (Semester 6)"
+        android:textSize="18sp"
+        android:layout_gravity="start"/>
+
+    <AutoCompleteTextView
+        android:id="@+id/autoSubjects"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Start typing subject..."
+        android:layout_marginTop="10dp"/>
+
+</LinearLayout>` }
+    }
+  },
+  {
+    num: 5,
+    title: "Create a toggle button to display ON/OFF Bluetooth on the display screen.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.Manifest;
+import android.bluetooth.BluetoothAdapter;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.widget.TextView;
+import android.widget.ToggleButton;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    ToggleButton toggleBluetooth;
+    TextView tvStatus;
+    BluetoothAdapter bluetoothAdapter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        toggleBluetooth = findViewById(R.id.toggleBluetooth);
+        tvStatus        = findViewById(R.id.tvStatus);
+        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+
+        toggleBluetooth.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                if (ActivityCompat.checkSelfPermission(this,
+                        Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1);
+                    toggleBluetooth.setChecked(false);
+                    return;
+                }
+                if (!bluetoothAdapter.isEnabled()) {
+                    Intent intent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+                    startActivity(intent);
+                }
+            } else {
+                tvStatus.setText("Turn OFF Bluetooth manually");
+            }
+        });
+
+        IntentFilter filter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+        registerReceiver(bluetoothReceiver, filter);
+    }
+
+    private final BroadcastReceiver bluetoothReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+            if (state == BluetoothAdapter.STATE_ON) {
+                toggleBluetooth.setChecked(true);
+                tvStatus.setText("Status: Bluetooth ON");
+            } else if (state == BluetoothAdapter.STATE_OFF) {
+                toggleBluetooth.setChecked(false);
+                tvStatus.setText("Status: Bluetooth OFF");
+            }
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (bluetoothAdapter != null && bluetoothAdapter.isEnabled()) {
+            toggleBluetooth.setChecked(true);
+            tvStatus.setText("Status: Bluetooth ON");
+        } else {
+            toggleBluetooth.setChecked(false);
+            tvStatus.setText("Status: Bluetooth OFF");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        unregisterReceiver(bluetoothReceiver);
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp">
+
+    <ToggleButton
+        android:id="@+id/toggleBluetooth"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textOn="Bluetooth ON"
+        android:textOff="Bluetooth OFF"/>
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Status: OFF"
+        android:textSize="18sp"
+        android:layout_marginTop="20dp"/>
+
+</LinearLayout>` },
+      "Manifest": { type: "manifest", code: `<uses-permission android:name="android.permission.BLUETOOTH"/>
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>` }
+    }
+  },
+  {
+    num: 6,
+    title: "Create a login form for student registration system.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.application;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etUsername, etPassword;
+    Button btnLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etUsername = findViewById(R.id.etUsername);
+        etPassword = findViewById(R.id.etPassword);
+        btnLogin   = findViewById(R.id.btnLogin);
+
+        btnLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String username = etUsername.getText().toString();
+                String password = etPassword.getText().toString();
+
+                if (username.equals("admin") && password.equals("1234")) {
+                    Toast.makeText(MainActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(MainActivity.this, "Invalid Credentials", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Student Login"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp"/>
+
+    <EditText
+        android:id="@+id/etUsername"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Username"
+        android:inputType="text"
+        android:layout_marginBottom="15dp"/>
+
+    <EditText
+        android:id="@+id/etPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Password"
+        android:inputType="textPassword"
+        android:layout_marginBottom="20dp"/>
+
+    <Button
+        android:id="@+id/btnLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login"/>
+
+</LinearLayout>` }
+    }
+  },
+  {
+    num: 7,
+    title: "Show five checkboxes and display selected checkboxes using Toast.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.practicals;
+
+import android.os.Bundle;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        setContentView(R.layout.activity_main);
+
+        CheckBox a  = findViewById(R.id.a);
+        CheckBox b1 = findViewById(R.id.b);
+        CheckBox c  = findViewById(R.id.c);
+        CheckBox d  = findViewById(R.id.d);
+        CheckBox e  = findViewById(R.id.e);
+        Button btn  = findViewById(R.id.btn);
+
+        btn.setOnClickListener(v -> {
+            String result = "";
+            if (a.isChecked())  result += "A ";
+            if (b1.isChecked()) result += "B ";
+            if (c.isChecked())  result += "C ";
+            if (d.isChecked())  result += "D ";
+            if (e.isChecked())  result += "E ";
+
+            if (result.equals("")) result = "No checkbox selected";
+
+            Toast.makeText(this, "Selected: " + result, Toast.LENGTH_SHORT).show();
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <CheckBox android:id="@+id/a" android:text="Option A"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <CheckBox android:id="@+id/b" android:text="Option B"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <CheckBox android:id="@+id/c" android:text="Option C"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <CheckBox android:id="@+id/d" android:text="Option D"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <CheckBox android:id="@+id/e" android:text="Option E"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <Button android:id="@+id/btn" android:text="Show Selected"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+    </LinearLayout>
+</ScrollView>` }
+    }
+  },
+  {
+    num: 8,
+    title: "Display ListView output — list of programming languages with click Toast.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.listviewapp;
+
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        setContentView(R.layout.activity_main);
+
+        ListView listView = findViewById(R.id.listView);
+
+        String[] items = {
+            "Android", "Java", "Php", "Hadoop",
+            "Sap", "Python", "Ajax", "C++", "Ruby", "Rails"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+            this,
+            android.R.layout.simple_list_item_1,
+            items
+        );
+
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            Toast.makeText(MainActivity.this, items[position], Toast.LENGTH_SHORT).show();
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ListView"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:background="#9E9E9E"
+        android:padding="12dp"/>
+
+    <ListView
+        android:id="@+id/listView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:divider="#E0E0E0"
+        android:dividerHeight="1dp"
+        android:background="#FFFFFF"/>
+
+</LinearLayout>` }
+    }
+  },
+  {
+    num: 9,
+    title: "Display three checkboxes and one 'Order' button that toasts selected items with individual and total price.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    CheckBox pizza, coffee, burger;
+    Button orderBtn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        pizza    = findViewById(R.id.pizza);
+        coffee   = findViewById(R.id.coffee);
+        burger   = findViewById(R.id.burger);
+        orderBtn = findViewById(R.id.orderBtn);
+
+        orderBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                StringBuilder result = new StringBuilder("Selected Items:\\n");
+                int total = 0;
+
+                if (pizza.isChecked())  { result.append("Pizza 100Rs\\n");  total += 100; }
+                if (coffee.isChecked()) { result.append("Coffee 50Rs\\n"); total += 50;  }
+                if (burger.isChecked()) { result.append("Burger 120Rs\\n"); total += 120; }
+
+                result.append("Total: ").append(total).append("Rs");
+
+                Toast.makeText(getApplicationContext(), result.toString(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <CheckBox
+        android:id="@+id/pizza"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pizza (100 Rs)"/>
+
+    <CheckBox
+        android:id="@+id/coffee"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Coffee (50 Rs)"/>
+
+    <CheckBox
+        android:id="@+id/burger"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Burger (120 Rs)"/>
+
+    <Button
+        android:id="@+id/orderBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ORDER"
+        android:layout_marginTop="20dp"/>
+
+</LinearLayout>` }
+    }
+  },
+  {
+    num: 10,
+    title: "Display TimePicker output — AM/PM mode, 24-hour mode, and clock mode using Spinner.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TimePicker;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    TimePicker timePickerAMPM, timePicker24, timePickerClock;
+    private boolean isSyncing = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        timePickerAMPM  = findViewById(R.id.timePickerAMPM);
+        timePicker24    = findViewById(R.id.timePicker24);
+        timePickerClock = findViewById(R.id.timePickerClock);
+
+        timePickerAMPM.setIs24HourView(false);
+        timePicker24.setIs24HourView(true);
+        timePickerClock.setIs24HourView(true);
+
+        timePickerAMPM.setHour(23);   timePickerAMPM.setMinute(33);
+        timePicker24.setHour(23);     timePicker24.setMinute(33);
+        timePickerClock.setHour(23);  timePickerClock.setMinute(33);
+
+        timePickerAMPM.setOnTimeChangedListener((view, hourOfDay, minute) -> {
+            if (isSyncing) return;
+            isSyncing = true;
+            timePicker24.setHour(hourOfDay);    timePicker24.setMinute(minute);
+            timePickerClock.setHour(hourOfDay); timePickerClock.setMinute(minute);
+            isSyncing = false;
+        });
+
+        timePicker24.setOnTimeChangedListener((view, hourOfDay, minute) -> {
+            if (isSyncing) return;
+            isSyncing = true;
+            timePickerAMPM.setHour(hourOfDay);  timePickerAMPM.setMinute(minute);
+            timePickerClock.setHour(hourOfDay); timePickerClock.setMinute(minute);
+            isSyncing = false;
+        });
+
+        timePickerClock.setOnTimeChangedListener((view, hourOfDay, minute) -> {
+            if (isSyncing) return;
+            isSyncing = true;
+            timePickerAMPM.setHour(hourOfDay); timePickerAMPM.setMinute(minute);
+            timePicker24.setHour(hourOfDay);   timePicker24.setMinute(minute);
+            isSyncing = false;
+        });
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<HorizontalScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp">
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center" android:padding="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="AM/PM" android:textStyle="bold" android:textSize="16sp" android:paddingBottom="8dp"/>
+            <TimePicker android:id="@+id/timePickerAMPM"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:timePickerMode="spinner"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center" android:padding="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="24 Hours" android:textStyle="bold" android:textSize="16sp" android:paddingBottom="8dp"/>
+            <TimePicker android:id="@+id/timePicker24"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:timePickerMode="spinner"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center" android:padding="8dp">
+            <TimePicker android:id="@+id/timePickerClock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:timePickerMode="clock"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</HorizontalScrollView>` }
+    }
+  },
+  {
+    num: 11,
+    title: "Create two screens. First screen takes a number input; after clicking Factorial button, second screen displays the factorial. Uses Explicit Intent.",
+    codes: {
+      "Java (Main)": { type: "java", code: `package com.example.myapplication;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etNumber;
+    Button btnFactorial;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etNumber     = findViewById(R.id.etNumber);
+        btnFactorial = findViewById(R.id.btnFactorial);
+
+        btnFactorial.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String input = etNumber.getText().toString();
+                if (input.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Please enter a number", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int number = Integer.parseInt(input);
+                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+                intent.putExtra("NUMBER", number);
+                startActivity(intent);
+            }
+        });
+    }
+}` },
+      "Java (Second)": { type: "extra", code: `package com.example.myapplication;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+    TextView tvResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        tvResult = findViewById(R.id.tvResult);
+
+        int number    = getIntent().getIntExtra("NUMBER", 0);
+        long factorial = calculateFactorial(number);
+
+        tvResult.setText("Factorial of " + number + " = " + factorial);
+    }
+
+    long calculateFactorial(int n) {
+        if (n == 0 || n == 1) return 1;
+        long result = 1;
+        for (int i = 2; i <= n; i++) result *= i;
+        return result;
+    }
+}` },
+      "XML (Main)": { type: "xml", code: `<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter a Number"
+            android:textSize="18sp"/>
+
+        <EditText
+            android:id="@+id/etNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter number"
+            android:inputType="number"/>
+
+        <Button
+            android:id="@+id/btnFactorial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Factorial"
+            android:layout_marginTop="15dp"/>
+
+    </LinearLayout>
+</LinearLayout>` },
+      "XML (Second)": { type: "xml", code: `<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Factorial Result"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Result will appear here"
+            android:textSize="18sp"/>
+
+    </LinearLayout>
+</LinearLayout>` },
+      "Manifest": { type: "manifest", code: `<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.myapplication">
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.MyApplication">
+
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".SecondActivity"/>
+
+    </application>
+</manifest>` }
+    }
+  },
+  {
+    num: 12,
+    title: "Start Wi-Fi using a Service — with Turn ON, Turn OFF, and Check Status buttons.",
+    codes: {
+      "Java (Main)": { type: "java", code: `package com.example.myapplication;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.wifi.WifiManager;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    Button btnOn, btnOff, btnStatus;
+    TextView tvStatus;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnOn     = findViewById(R.id.btnOn);
+        btnOff    = findViewById(R.id.btnOff);
+        btnStatus = findViewById(R.id.btnStatus);
+        tvStatus  = findViewById(R.id.tvStatus);
+
+        btnOn.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, WifiService.class);
+            intent.putExtra(WifiService.ACTION, WifiService.TURN_ON);
+            startService(intent);
+        });
+
+        btnOff.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, WifiService.class);
+            intent.putExtra(WifiService.ACTION, WifiService.TURN_OFF);
+            startService(intent);
+        });
+
+        btnStatus.setOnClickListener(v -> {
+            WifiManager wifiManager = (WifiManager) getApplicationContext()
+                .getSystemService(Context.WIFI_SERVICE);
+            if (wifiManager != null && wifiManager.isWifiEnabled()) {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+                if (activeNetwork != null
+                        && activeNetwork.getType() == ConnectivityManager.TYPE_WIFI
+                        && activeNetwork.isConnected()) {
+                    tvStatus.setText("Status: Wi-Fi is Connected");
+                } else {
+                    tvStatus.setText("Status: Wi-Fi is ON but Not Connected");
+                }
+            } else {
+                tvStatus.setText("Status: Wi-Fi is OFF");
+            }
+        });
+    }
+}` },
+      "Java (Service)": { type: "extra", code: `package com.example.myapplication;
+
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.net.wifi.WifiManager;
+import android.os.IBinder;
+import android.widget.Toast;
+
+public class WifiService extends Service {
+
+    public static final String ACTION   = "ACTION";
+    public static final String TURN_ON  = "TURN_ON";
+    public static final String TURN_OFF = "TURN_OFF";
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        WifiManager wifiManager = (WifiManager) getApplicationContext()
+            .getSystemService(Context.WIFI_SERVICE);
+
+        String action = intent.getStringExtra(ACTION);
+
+        if (wifiManager != null && action != null) {
+            if (action.equals(TURN_ON)) {
+                wifiManager.setWifiEnabled(true);
+                Toast.makeText(this, "Wi-Fi Turned ON", Toast.LENGTH_SHORT).show();
+            } else if (action.equals(TURN_OFF)) {
+                wifiManager.setWifiEnabled(false);
+                Toast.makeText(this, "Wi-Fi Turned OFF", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        stopSelf();
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) { return null; }
+}` },
+      "XML": { type: "xml", code: `<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Wi-Fi Service Controller"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="30dp"/>
+
+        <Button android:id="@+id/btnOn"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Turn Wi-Fi ON" android:layout_marginBottom="10dp"/>
+
+        <Button android:id="@+id/btnOff"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Turn Wi-Fi OFF" android:layout_marginBottom="10dp"/>
+
+        <Button android:id="@+id/btnStatus"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Check Wi-Fi Status" android:layout_marginBottom="20dp"/>
+
+        <TextView android:id="@+id/tvStatus"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Status will appear here" android:textSize="16sp"/>
+
+    </LinearLayout>
+</LinearLayout>` },
+      "Manifest": { type: "manifest", code: `<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.myapplication">
+
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.MyApplication">
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <service android:name=".WifiService" android:exported="false"/>
+
+    </application>
+</manifest>` }
+    }
+  },
+  {
+    num: 13,
+    title: "Insert data in SQLite database using AsyncTask.",
+    codes: {
+      "Java": { type: "java", code: `package com.example.myapplication;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etName, etAge;
+    Button btnInsert;
+    DBHelper dbHelper;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etName   = findViewById(R.id.etName);
+        etAge    = findViewById(R.id.etAge);
+        btnInsert = findViewById(R.id.btnInsert);
+        dbHelper  = new DBHelper(this);
+
+        btnInsert.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String name = etName.getText().toString();
+                String age  = etAge.getText().toString();
+
+                if (name.isEmpty() || age.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new InsertTask().execute(name, age);
+            }
+        });
+    }
+
+    class InsertTask extends AsyncTask<String, Void, Boolean> {
+        @Override
+        protected Boolean doInBackground(String... params) {
+            try {
+                SQLiteDatabase db = dbHelper.getWritableDatabase();
+                ContentValues cv  = new ContentValues();
+                cv.put("name", params[0]);
+                cv.put("age",  params[1]);
+                long result = db.insert("students", null, cv);
+                return result != -1;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @Override
+        protected void onPostExecute(Boolean success) {
+            if (success) {
+                Toast.makeText(MainActivity.this, "Data Inserted Successfully!", Toast.LENGTH_SHORT).show();
+                etName.setText("");
+                etAge.setText("");
+            } else {
+                Toast.makeText(MainActivity.this, "Insertion Failed!", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    static class DBHelper extends SQLiteOpenHelper {
+        DBHelper(Context context) {
+            super(context, "StudentDB", null, 1);
+        }
+
+        @Override
+        public void onCreate(SQLiteDatabase db) {
+            db.execSQL("CREATE TABLE students (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, age TEXT)");
+        }
+
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            db.execSQL("DROP TABLE IF EXISTS students");
+            onCreate(db);
+        }
+    }
+}` },
+      "XML": { type: "xml", code: `<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SQLite Insert with AsyncTask"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp"/>
+
+    <EditText
+        android:id="@+id/etName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Name"
+        android:layout_marginBottom="10dp"/>
+
+    <EditText
+        android:id="@+id/etAge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Age"
+        android:inputType="number"
+        android:layout_marginBottom="20dp"/>
+
+    <Button
+        android:id="@+id/btnInsert"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Insert Data"/>
+
+</LinearLayout>` }
+    }
+  }
+];
+
+// ─── INACTIVITY TIMER ───
+const INACTIVE_SECONDS = 5;
+let timer, barTimer, remaining = INACTIVE_SECONDS;
+const bar = document.getElementById('countdown-bar');
+const overlay = document.getElementById('inactivity-overlay');
+
+function startTimer() {
+  remaining = INACTIVE_SECONDS;
+  bar.style.width = '100%';
+  clearTimeout(timer);
+  clearInterval(barTimer);
+  barTimer = setInterval(() => {
+    remaining -= 1;
+    bar.style.width = (remaining / INACTIVE_SECONDS * 100) + '%';
+    if (remaining <= 0) clearInterval(barTimer);
+  }, 1000);
+  timer = setTimeout(() => overlay.classList.add('show'), INACTIVE_SECONDS * 1000);
+}
+function resetTimer() {
+  overlay.classList.remove('show');
+  startTimer();
+}
+['mousemove','keydown','click','scroll','touchstart'].forEach(e =>
+  document.addEventListener(e, startTimer, { passive: true })
+);
+startTimer();
+
+// ─── TOAST ───
+let toastTimeout = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  msgEl.textContent = msg;
+  t.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── COPY (with fallback for non-HTTPS / older browsers) ───
+function copyCode(code, btn) {
+  const doSuccess = () => {
+    showToast('Code copied to clipboard!');
+    if (btn) {
+      const orig = btn.innerHTML;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+    }
+  };
+
+  const doFallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { doSuccess(); }
+      else { showToast('Copy failed — please copy manually.'); }
+    } catch (e) {
+      showToast('Copy failed — please copy manually.');
+    }
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(doSuccess).catch(doFallback);
+  } else {
+    doFallback();
+  }
+}
+
+// ─── CLEAR SEARCH ───
+function clearSearch() {
+  document.getElementById('searchBox').value = '';
+  filterQuestions();
+}
+
+// ─── RENDER ───
+function renderQuestions(list) {
+  const container = document.getElementById('questions-list');
+  container.innerHTML = '';
+
+  list.forEach(q => {
+    const keys = Object.keys(q.codes);
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'card-' + q.num;
+
+    const tabsHTML = keys.map((k, i) => {
+      const t = q.codes[k].type;
+      return `<button class="tab-btn ${t}${i===0?' active':''}" onclick="switchTab(this,'panel_${q.num}_${i}','${q.num}')">${k}</button>`;
+    }).join('');
+
+    const panelsHTML = keys.map((k, i) => {
+      const t = q.codes[k].type;
+      const code = q.codes[k].code;
+      const langLabel = { java: 'Java', xml: 'XML', manifest: 'XML', extra: 'Java' }[t] || 'Code';
+      return `<div class="code-panel${i===0?' active':''}" id="panel_${q.num}_${i}">
+        <div class="code-wrap">
+          <span class="code-lang-badge">${langLabel}</span>
+          <pre>${escHtml(code)}</pre>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Store code in data attributes to avoid JSON escaping issues in onclick
+    const copyBtnsHTML = keys.map((k, i) => {
+      const t = q.codes[k].type;
+      return `<button class="copy-btn ${t}" data-qnum="${q.num}" data-idx="${i}" onclick="handleCopy(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        Copy ${k}
+      </button>`;
+    }).join('');
+
+    // chevron svg
+    const chevron = `<svg class="q-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+    card.innerHTML = `
+      <div class="q-header" onclick="toggleCard('card-${q.num}')">
+        <div class="q-num">${q.num < 10 ? '0'+q.num : q.num}</div>
+        <div class="q-title">${q.title}</div>
+        ${chevron}
+      </div>
+      <div class="q-body">
+        <div class="tabs">${tabsHTML}</div>
+        ${panelsHTML}
+        <div class="action-row">${copyBtnsHTML}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+// ─── DATA-ATTRIBUTE BASED COPY HANDLER (avoids JSON escaping issues) ───
+// Build a lookup map: "qnum_idx" -> code string
+const codeMap = {};
+questions.forEach(q => {
+  Object.values(q.codes).forEach((v, i) => {
+    codeMap[`${q.num}_${i}`] = v.code;
+  });
+});
+
+function handleCopy(btn) {
+  const key = `${btn.dataset.qnum}_${btn.dataset.idx}`;
+  const code = codeMap[key];
+  if (code !== undefined) {
+    copyCode(code, btn);
+  }
+}
+
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+function switchTab(btn, panelId, qNum) {
+  const card = btn.closest('.q-card');
+  card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  card.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function filterQuestions() {
+  const q = document.getElementById('searchBox').value.toLowerCase().trim();
+  const filtered = q ? questions.filter(item =>
+    item.title.toLowerCase().includes(q) || String(item.num).includes(q)
+  ) : questions;
+  document.getElementById('no-result').style.display = filtered.length ? 'none' : 'block';
+  renderQuestions(filtered);
+}
+
+renderQuestions(questions);
+</script>
+</body>
+</html>
