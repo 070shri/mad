@@ -46,29 +46,16 @@
     line-height: 1.6;
   }
 
-  /* ─── INACTIVITY OVERLAY ─── */
-  #inactivity-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.9);
-    backdrop-filter: blur(12px);
+  /* ─── BLACKOUT OVERLAY ─── */
+  #blackout {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
     z-index: 9999;
-    flex-direction: column; align-items: center; justify-content: center; color: #fff;
-    gap: 12px;
+    cursor: none;
   }
-  #inactivity-overlay.show { display: flex; }
-  .io-icon { font-size: 3rem; margin-bottom: 8px; }
-  #inactivity-overlay h2 { font-size: 1.6rem; font-weight: 600; }
-  #inactivity-overlay p { font-size: 0.9rem; color: var(--text2); }
-  #inactivity-overlay button {
-    margin-top: 12px;
-    padding: 11px 32px;
-    background: var(--accent);
-    color: #fff; border: none; border-radius: 50px;
-    font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
-    box-shadow: 0 4px 20px rgba(108,99,255,0.4);
-  }
-  #inactivity-overlay button:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(108,99,255,0.5); }
+  #blackout.show { display: block; }
 
   /* ─── COUNTDOWN BAR ─── */
   #countdown-bar {
@@ -343,12 +330,9 @@
 </head>
 <body>
 
-<div id="inactivity-overlay">
-  <div class="io-icon"></div>
-  <h2>Session Paused</h2>
-  <p>You've been inactive. Ready to continue?</p>
-  <button onclick="resetTimer()">Resume Session</button>
-</div>
+<!-- Pure black screen — no text, no button, no interaction hint -->
+<div id="blackout"></div>
+
 <div id="countdown-bar"></div>
 <div id="toast">
   <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;"></span>
@@ -1710,31 +1694,40 @@ public class MainActivity extends AppCompatActivity {
   }
 ];
 
-// ─── INACTIVITY TIMER ───
+// ─── BLACKOUT TIMER (no resume overlay, pure black screen) ───
 const INACTIVE_SECONDS = 5;
 let timer, barTimer, remaining = INACTIVE_SECONDS;
 const bar = document.getElementById('countdown-bar');
-const overlay = document.getElementById('inactivity-overlay');
+const blackout = document.getElementById('blackout');
 
 function startTimer() {
   remaining = INACTIVE_SECONDS;
   bar.style.width = '100%';
   clearTimeout(timer);
   clearInterval(barTimer);
+
   barTimer = setInterval(() => {
     remaining -= 1;
     bar.style.width = (remaining / INACTIVE_SECONDS * 100) + '%';
     if (remaining <= 0) clearInterval(barTimer);
   }, 1000);
-  timer = setTimeout(() => overlay.classList.add('show'), INACTIVE_SECONDS * 1000);
+
+  timer = setTimeout(() => {
+    blackout.classList.add('show');
+    bar.style.width = '0%';
+  }, INACTIVE_SECONDS * 1000);
 }
-function resetTimer() {
-  overlay.classList.remove('show');
+
+function wakeUp() {
+  blackout.classList.remove('show');
   startTimer();
 }
-['mousemove','keydown','click','scroll','touchstart'].forEach(e =>
-  document.addEventListener(e, startTimer, { passive: true })
+
+// Any activity hides the blackout and resets the timer
+['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(e =>
+  document.addEventListener(e, wakeUp, { passive: true })
 );
+
 startTimer();
 
 // ─── TOAST ───
@@ -1748,7 +1741,7 @@ function showToast(msg) {
   toastTimeout = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// ─── COPY (with fallback for non-HTTPS / older browsers) ───
+// ─── COPY ───
 function copyCode(code, btn) {
   const doSuccess = () => {
     showToast('Code copied to clipboard!');
@@ -1766,31 +1759,23 @@ function copyCode(code, btn) {
       ta.value = code;
       ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
       document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
+      ta.focus(); ta.select();
       const ok = document.execCommand('copy');
       document.body.removeChild(ta);
-      if (ok) { doSuccess(); }
-      else { showToast('Copy failed — please copy manually.'); }
-    } catch (e) {
-      showToast('Copy failed — please copy manually.');
-    }
+      if (ok) { doSuccess(); } else { showToast('Copy failed — please copy manually.'); }
+    } catch (e) { showToast('Copy failed — please copy manually.'); }
   };
 
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(code).then(doSuccess).catch(doFallback);
-  } else {
-    doFallback();
-  }
+  } else { doFallback(); }
 }
 
-// ─── CLEAR SEARCH ───
 function clearSearch() {
   document.getElementById('searchBox').value = '';
   filterQuestions();
 }
 
-// ─── RENDER ───
 function renderQuestions(list) {
   const container = document.getElementById('questions-list');
   container.innerHTML = '';
@@ -1818,7 +1803,6 @@ function renderQuestions(list) {
       </div>`;
     }).join('');
 
-    // Store code in data attributes to avoid JSON escaping issues in onclick
     const copyBtnsHTML = keys.map((k, i) => {
       const t = q.codes[k].type;
       return `<button class="copy-btn ${t}" data-qnum="${q.num}" data-idx="${i}" onclick="handleCopy(this)">
@@ -1829,7 +1813,6 @@ function renderQuestions(list) {
       </button>`;
     }).join('');
 
-    // chevron svg
     const chevron = `<svg class="q-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
 
     card.innerHTML = `
@@ -1847,8 +1830,6 @@ function renderQuestions(list) {
   });
 }
 
-// ─── DATA-ATTRIBUTE BASED COPY HANDLER (avoids JSON escaping issues) ───
-// Build a lookup map: "qnum_idx" -> code string
 const codeMap = {};
 questions.forEach(q => {
   Object.values(q.codes).forEach((v, i) => {
@@ -1859,14 +1840,11 @@ questions.forEach(q => {
 function handleCopy(btn) {
   const key = `${btn.dataset.qnum}_${btn.dataset.idx}`;
   const code = codeMap[key];
-  if (code !== undefined) {
-    copyCode(code, btn);
-  }
+  if (code !== undefined) copyCode(code, btn);
 }
 
 function toggleCard(id) {
-  const card = document.getElementById(id);
-  card.classList.toggle('open');
+  document.getElementById(id).classList.toggle('open');
 }
 
 function switchTab(btn, panelId, qNum) {
